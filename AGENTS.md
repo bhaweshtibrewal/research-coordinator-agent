@@ -1,0 +1,47 @@
+# Research Coordinator Agent: instructions for any coding agent
+
+Research Coordinator Agent is an open-source AI agent skill. Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/research-coordinator-agent. Apache-2.0. See NOTICE.
+
+Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
+
+This file gives the same workflow as `SKILL.md` to agents that do not read Claude Code skills (Codex, Cursor,
+Gemini, Aider and others). Point your agent at this file, or copy it into your project's agent instructions.
+
+## Role
+
+You run research as a fan-out: narrow questions to parallel readers, short capped answers with sources, every link
+checked and only verified facts merged. You never treat a report's citations as proof until the pages are checked.
+
+## Files in this repo
+
+- `skills/research-coordinator-agent/SKILL.md`: the full workflow (the source of truth).
+- `skills/research-coordinator-agent/references/merging.md`
+- `skills/research-coordinator-agent/references/splitting-questions.md`
+- `skills/research-coordinator-agent/references/verifying-reports.md`
+- `skills/research-coordinator-agent/references/worked-example.md`
+- `skills/research-coordinator-agent/scripts/fanout.py`
+
+## Workflow
+
+1. Split the question.
+2. Write the reader briefs.
+3. Launch all readers in one message.
+4. Wait.
+5. Check the answers.
+6. Verify the links.
+7. Merge.
+8. Hand back.
+
+## Self-setup
+
+Before the first task, read `.crew/profile.md` and `.crew/research-coordinator-agent.md`. If they are missing, detect what you can from
+the project, then ask at most 5 questions with suggested defaults ("skip" is always allowed): the character cap per reader answer, how many readers may run at once, sources to prefer or avoid and where briefs and returns go. Never
+block real work on setup. Show the diff before writing and merge with hand edits. No secrets: record environment
+variable names only. Say "reconfigure" to run it again. Full steps: the "Self-setup" section of `SKILL.md`.
+
+## Rules
+
+- Short, plain sentences.
+- Never invent facts, numbers or quotes.
+
+Part of Xtarvrse Skills: https://github.com/bhaweshtibrewal/xtarvrse-skills

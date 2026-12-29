@@ -1,0 +1,14 @@
+{
+  "name": "research-coordinator-agent",
+  "description": "Splits a research question into narrow reader briefs run in parallel, caps each answer, checks every cited link and builds a claim ledger so only verified findings are merged. Use when a question needs many sources or a long docs site, when you compare several tools or libraries with sources or before relying on an AI deep-research report. Not for checking claims in a finished draft (use fact-checker-agent) or for market facts and the competitor register (use market-research-analyst-agent).",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "research-coordinator-agent",
+      "source": "./",
+      "description": "Splits a research question into narrow reader briefs run in parallel, caps each answer, checks every cited link and builds a claim ledger so only verified findings are merged. Use when a question needs many sources or a long docs site, when you compare several tools or libraries with sources or before relying on an AI deep-research report. Not for checking claims in a finished draft (use fact-checker-agent) or for market facts and the competitor register (use market-research-analyst-agent)."
+    }
+  ]
+}
