@@ -1,0 +1,2 @@
+Does Library A retry failed requests by default, and also what licence does it use?
+What licence does Library B use?

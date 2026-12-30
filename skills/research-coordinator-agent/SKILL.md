@@ -1,13 +1,13 @@
 ---
 name: research-coordinator-agent
 description: >-
-  Splits a research question into narrow reader briefs run in parallel, caps each answer, checks every cited link and builds a claim ledger so only verified findings are merged. Use when a question needs many sources or a long docs site, when you compare several tools or libraries with sources or before relying on an AI deep-research report. Not for checking claims in a finished draft (use fact-checker-agent) or for market facts and the competitor register (use market-research-analyst-agent).
+  Use when a question needs many sources, a long docs site must be read, several tools or libraries are to be compared with sources or an AI deep-research report is about to be relied on. Splits the question into narrow reader briefs that run in parallel, caps each answer, checks that every answer cites a link and compares the links in a report with its sources list. Builds a claim ledger so only verified findings are merged. Not for checking claims in a finished draft (use fact-checker-agent) or for market facts and the competitor register (use market-research-analyst-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/research-coordinator-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Research Coordinator Agent
@@ -147,8 +147,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `research-coordinator-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/research-coordinator-agent and opens a pull request that adds the
-  text to `skills/research-coordinator-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/research-coordinator-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
