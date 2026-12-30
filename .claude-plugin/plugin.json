@@ -1,7 +1,7 @@
 {
   "name": "research-coordinator-agent",
   "description": "Use when a question needs many sources, a long docs site must be read, several tools or libraries are to be compared with sources or an AI deep-research report is about to be relied on. Splits the question into narrow reader briefs that run in parallel, caps each answer, checks that every answer cites a link and compares the links in a report with its sources list. Builds a claim ledger so only verified findings are merged. Not for checking claims in a finished draft (use fact-checker-agent) or for market facts and the competitor register (use market-research-analyst-agent).",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
