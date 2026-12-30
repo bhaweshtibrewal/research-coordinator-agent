@@ -131,27 +131,27 @@
 <line x1="1055.0" y1="263.1" x2="1053.0" y2="137.7" stroke="#B39CFF" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="822.3" y1="126.9" x2="722.8" y2="70.8" stroke="#B39CFF" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="822.3" y1="126.9" x2="918.3" y2="287.0" stroke="#B39CFF" stroke-opacity="0.35" stroke-width="1.2"/>
-<circle cx="1053.0" cy="137.7" r="20" fill="url(#halo)"/>
+<circle cx="1053.0" cy="137.7" r="20" fill="#B39CFF" fill-opacity=".14"/>
 <circle cx="1053.0" cy="137.7" r="4.2" fill="#B39CFF"/>
-<circle cx="1053.0" cy="137.7" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".45"/>
-<circle cx="722.8" cy="70.8" r="20" fill="url(#halo)"/>
+<circle cx="1053.0" cy="137.7" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".5"/>
+<circle cx="722.8" cy="70.8" r="20" fill="#B39CFF" fill-opacity=".14"/>
 <circle cx="722.8" cy="70.8" r="4.2" fill="#B39CFF"/>
-<circle cx="722.8" cy="70.8" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".45"/>
-<circle cx="1118.1" cy="295.3" r="20" fill="url(#halo)"/>
+<circle cx="722.8" cy="70.8" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".5"/>
+<circle cx="1118.1" cy="295.3" r="20" fill="#B39CFF" fill-opacity=".14"/>
 <circle cx="1118.1" cy="295.3" r="4.2" fill="#B39CFF"/>
-<circle cx="1118.1" cy="295.3" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".45"/>
-<circle cx="918.3" cy="287.0" r="20" fill="url(#halo)"/>
+<circle cx="1118.1" cy="295.3" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".5"/>
+<circle cx="918.3" cy="287.0" r="20" fill="#B39CFF" fill-opacity=".14"/>
 <circle cx="918.3" cy="287.0" r="4.2" fill="#B39CFF"/>
-<circle cx="918.3" cy="287.0" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".45"/>
-<circle cx="1186.4" cy="337.4" r="20" fill="url(#halo)"/>
+<circle cx="918.3" cy="287.0" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".5"/>
+<circle cx="1186.4" cy="337.4" r="20" fill="#B39CFF" fill-opacity=".14"/>
 <circle cx="1186.4" cy="337.4" r="4.2" fill="#B39CFF"/>
-<circle cx="1186.4" cy="337.4" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".45"/>
-<circle cx="1055.0" cy="263.1" r="20" fill="url(#halo)"/>
+<circle cx="1186.4" cy="337.4" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".5"/>
+<circle cx="1055.0" cy="263.1" r="20" fill="#B39CFF" fill-opacity=".14"/>
 <circle cx="1055.0" cy="263.1" r="4.2" fill="#B39CFF"/>
-<circle cx="1055.0" cy="263.1" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".45"/>
-<circle cx="822.3" cy="126.9" r="20" fill="url(#halo)"/>
+<circle cx="1055.0" cy="263.1" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".5"/>
+<circle cx="822.3" cy="126.9" r="20" fill="#B39CFF" fill-opacity=".14"/>
 <circle cx="822.3" cy="126.9" r="4.2" fill="#B39CFF"/>
-<circle cx="822.3" cy="126.9" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".45"/>
+<circle cx="822.3" cy="126.9" r="9" fill="none" stroke="#B39CFF" stroke-opacity=".5"/>
 <circle cx="891.4" cy="243.6" r="0.7" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="579.8" cy="223.8" r="1.0" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="1019.7" cy="161.8" r="0.5" fill="#7C776E" fill-opacity=".5"/>
@@ -215,9 +215,9 @@
 <rect width="1280" height="400" fill="url(#fade)"/>
 </g>
 <rect x=".5" y=".5" width="1279" height="399" rx="18" fill="none" stroke="#2A2A31"/>
-<rect x="56" y="52" width="287" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
+<rect x="56" y="52" width="413" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
 <circle cx="73" cy="67" r="4.5" fill="#B39CFF"/>
-<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">XTARVRSE SKILLS  ·  PRODUCT</text>
+<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">BHAWESH TIBREWAL  ·  AI AGENT  ·  PRODUCT</text>
 <text x="53" y="186" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="50" font-weight="700" letter-spacing="-1.5" fill="#F6F3EC">Research Coordinator Agent</text>
 <text x="56" y="230" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#B9B4AA">Parallel narrow research briefs with every link checked</text>
 <rect x="56.5" y="303.5" width="614" height="41" rx="20" fill="#15151A" stroke="#2A2A31"/>
