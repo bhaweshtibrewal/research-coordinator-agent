@@ -1,6 +1,6 @@
 # Research Coordinator Agent
 
-> Research Coordinator Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It splits a research question into narrow reader briefs run in parallel, caps each answer, checks every cited link and builds a claim ledger so only verified findings are merged. Free under Apache-2.0.
+> Research Coordinator Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. Catch the claim in a research report that cites a page its sources list never named. Puts each claim beside the passage of the page it cites and shows where the page has another number, no such quote or an exception in the next sentence. Splits a wide question into narrow reader briefs that run in parallel, caps each answer and merges only verified findings into a claim ledger. Free under Apache-2.0.
 
 Research Coordinator Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/research-coordinator-agent. Apache-2.0. See NOTICE.
