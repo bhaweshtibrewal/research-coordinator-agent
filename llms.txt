@@ -5,7 +5,7 @@
 Research Coordinator Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/research-coordinator-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.4.0. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.5.0. The skill file is the source of truth for the workflow.
 
 ## Use it with
 
@@ -23,6 +23,7 @@ Licence: Apache-2.0. Version: 0.4.0. The skill file is the source of truth for t
 - [splitting-questions.md](https://github.com/bhaweshtibrewal/research-coordinator-agent/blob/main/skills/research-coordinator-agent/references/splitting-questions.md): reference the skill loads on demand
 - [verifying-reports.md](https://github.com/bhaweshtibrewal/research-coordinator-agent/blob/main/skills/research-coordinator-agent/references/verifying-reports.md): reference the skill loads on demand
 - [worked-example.md](https://github.com/bhaweshtibrewal/research-coordinator-agent/blob/main/skills/research-coordinator-agent/references/worked-example.md): reference the skill loads on demand
+- [page_says.py](https://github.com/bhaweshtibrewal/research-coordinator-agent/blob/main/skills/research-coordinator-agent/scripts/page_says.py): standard-library script: each claim beside the page it cites
 - [fanout.py](https://github.com/bhaweshtibrewal/research-coordinator-agent/blob/main/skills/research-coordinator-agent/scripts/fanout.py): standard-library helper script
 
 ## Install

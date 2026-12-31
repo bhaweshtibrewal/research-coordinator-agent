@@ -2,6 +2,15 @@
 
 All notable changes to Research Coordinator Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/page_says.py` puts each claim of a report beside the passage of the page it cites. It shows a different number on the
+  page, a quote that is not there or a number that belongs to something else. It prints the next sentence too: exceptions stand there. It reads reports with
+  links or `[3]` marks and the claim ledger. It works on saved pages, or with `--live` on public addresses only.
+- New: an invented report with four pages to try it on. Tests included.
+- Changed: checking a report you already have comes first, and one person with one agent is the default. `SKILL.md` is shorter.
+- Changed: the ledger check no longer needs another agent's script.
+
 ## v0.4.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.

@@ -1,0 +1,92 @@
+"""Plain-assert tests for page_says.py with invented pages. Nothing is sent: --live is only tried on addresses it must refuse."""
+import contextlib
+import csv
+import importlib.util
+import io
+import pathlib
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1] / "skills/research-coordinator-agent/scripts"
+spec = importlib.util.spec_from_file_location("page_says", ROOT / "page_says.py")
+ps = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ps)
+PAGE = "Tidecount limits. The free plan keeps 30 days of history. The paid plan keeps 1,234.50 megabytes for each harbour. We had 1,2 million readers. It does not work offline."
+
+
+def run(*argv):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            code = ps.main(list(argv))
+        except SystemExit as exc:
+            code = exc.code
+    return code, out.getvalue() + err.getvalue()
+
+
+def tmp(text, name="report.md"):
+    p = pathlib.Path(tempfile.mkdtemp()) / name
+    p.write_text(text, encoding="utf-8")
+    return str(p)
+
+
+def result(claim, page=PAGE):
+    return ps.judge(claim, page)[0]
+
+
+def test_sample():
+    code, out = run(str(ROOT / "sample-report/report.md"), "--pages", str(ROOT / "sample-report/pages"))
+    assert code == 1 and "5 claims, 4 pages: 1 other number, 1 not there, 1 far apart, 2 there. 1 sentence(s)" in out, out
+    assert "United States" in out and out.index("OTHER NUMBER") < out.index("THERE\n  claim  Slotly takes")
+
+
+def test_results():
+    assert result("The free plan keeps 30 days of history") == "THERE"
+    assert result("The free plan keeps 90 days of history") == "OTHER NUMBER"
+    assert result("The free plan keeps thirty days") in ("THERE", "NOT THERE")  # words above twelve are not read
+    assert result("The office in Lisbon has 30 desks") == "NOT THERE"
+    assert result('It says "keeps your history forever and ever"') == "NOT THERE"
+
+
+def test_number_forms():
+    assert ps.numbers("1,234.50 and 5% and $3 million and seven") == {1234.5: "1,234.50", 5.0: "5%", 3e6: "$3 million", 7.0: "seven"}
+    assert ps.numbers("1.2 million") == {1.2e6: "1.2 million"} and 1.2e6 in ps.numbers("1,200,000 users") and 1.2e6 in ps.numbers("1 200 000")
+    assert ps.numbers("12,50,000 rupees") == {1250000.0: "12,50,000"} and ps.numbers("1,5%") == {1.5: "1,5%"}
+    assert ps.numbers("GPT-4 and v2 and ISO27001") == {}
+    assert result("The paid plan keeps 1234.5 megabytes for each harbour") == "THERE"
+
+
+def test_links_marks_and_brackets():
+    claims, unlinked = ps.from_report("One plan keeps 30 days ([a](https://a.example/x_(y))). Two keep 40 days [2]. Three keep 50 days.\n\n## Sources\n[1] https://b.example\n[2] Title, https://c.example/z.\n")
+    assert [u for _, u in claims] == [["https://a.example/x_(y)"], ["https://c.example/z"]] and unlinked == 1, claims
+
+
+def test_ledger_and_out_file():
+    led = tmp('id,Claim,Source,status\n1,"The free plan, says the page, keeps 30 days",https://t.example/limits,\n2,No link,,\n', "ledger.csv")
+    pages = pathlib.Path(tempfile.mkdtemp())
+    (pages / "1.txt").write_text("https://www.t.example/limits/\n" + PAGE, encoding="utf-8")
+    out = str(pathlib.Path(tempfile.mkdtemp()) / "checked.csv")
+    code, text = run(led, "--pages", str(pages), "--out", out)
+    rows = list(csv.DictReader(open(out, encoding="utf-8")))
+    assert code == 0 and rows[0]["status"] == "" and rows[0]["note"] == "THERE" and "30 days" in rows[0]["evidence"], text
+    assert run(led, "--pages", str(pages), "--out", out)[0] == 2  # never overwrites
+
+
+def test_nothing_checked_is_exit_2():
+    pages = str(ROOT / "sample-report/pages")
+    assert run(tmp(""), "--pages", pages)[0] == 2
+    assert run(tmp("Sales grew by 30%."), "--pages", pages)[0] == 2
+    assert run("no-such-report.md", "--pages", pages)[0] == 2
+    assert run(tmp("id,text\n1,x\n", "l.csv"), "--pages", pages)[0] == 2
+    assert run(tmp("claim,source\n", "l.csv"), "--pages", pages)[0] == 2
+    assert run(tmp("A keeps 3 days https://a.example"), "--pages", tempfile.mkdtemp())[0] == 2
+
+
+def test_unsaved_page_is_not_read():
+    code, out = run(tmp("A keeps 3 days https://a.example/x"), "--pages", str(ROOT / "sample-report/pages"))
+    assert code == 1 and "NOT READ" in out
+
+
+def test_private_addresses_are_refused():
+    for url in ("http://127.0.0.1/", "http://192.168.1.1/admin", "http://169.254.169.254/latest", "http://[::1]/", "file:///etc/hosts"):
+        assert not ps.is_public(url), url
+        assert ps.fetch(url, 1)[0] == ""
