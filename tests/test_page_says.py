@@ -90,3 +90,19 @@ def test_private_addresses_are_refused():
     for url in ("http://127.0.0.1/", "http://192.168.1.1/admin", "http://169.254.169.254/latest", "http://[::1]/", "file:///etc/hosts"):
         assert not ps.is_public(url), url
         assert ps.fetch(url, 1)[0] == ""
+
+
+def test_a_page_cannot_steer_the_screen():
+    folder = pathlib.Path(tempfile.mkdtemp())
+    (folder / "a.txt").write_text("https://a.example/x\nThe free plan \x1b]0;pwn\x07keeps \x1b[2J30 days\u200b of history.\n", encoding="utf-8")
+    code, out = run(tmp("The free \x1b[1mplan keeps 30 days of history [a](https://a.example/x).\n"), "--pages", str(folder))
+    assert "THERE" in out and not any(c in out for c in "\x1b\x07\u200b"), repr(out)
+
+
+def test_openings_that_never_end_cost_no_extra_time():
+    import time
+    start = time.perf_counter()
+    for piece in ("<script ", "<!--", "<svg", "<p", "<", "</script "):
+        ps.to_text(piece * (1_000_000 // len(piece)))
+    assert time.perf_counter() - start < 30
+    assert ps.to_text("a<SVG x>b</svg >c<script>d</script>e<style f").split() == ["a", "c", "e<style", "f"]

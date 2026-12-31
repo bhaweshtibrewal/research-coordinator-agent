@@ -2,6 +2,15 @@
 
 All notable changes to Research Coordinator Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+Fixes to `page_says.py`.
+
+- Fixed: text of a web page went to your screen with hidden characters and screen control codes. They are taken out of everything that is printed and of the passage in the `--out` file.
+- Fixed: a page with many tags that never end could keep the check busy for an hour.
+- Fixed: a comment in a page that holds tags could count as text of the page.
+- Fixed: a page that names a charset nobody can read or that answers in a broken way stopped the run. It is NOT READ or read as UTF-8 now.
+
 ## v0.5.0
 
 - New: `scripts/page_says.py` puts each claim of a report beside the passage of the page it cites. It shows a different number on the

@@ -22,11 +22,13 @@ Exit code: 0 all THERE, 1 something to look at, 2 nothing was checked.
 import argparse
 import csv
 import html
+import http.client
 import io
 import ipaddress
 import re
 import socket
 import sys
+import unicodedata
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -75,7 +77,9 @@ def stems(text):
 
 
 def plain(text):
-    return re.sub(r"\s+", " ", text.replace("’", "'").replace("“", '"').replace("”", '"')).strip()
+    """One line with straight quotes, without control codes and hidden characters."""
+    text = re.sub(r"\s+", " ", text.replace("’", "'").replace("“", '"').replace("”", '"')).strip()
+    return "".join(c for c in text if unicodedata.category(c) not in ("Cc", "Cf"))
 
 
 def clean(url):
@@ -128,10 +132,33 @@ def from_ledger(text):
     return [(c, u) for c, u in out if c and u], sum(1 for c, u in out if c and not u)
 
 
+def without_blocks(text, names):
+    """The page without comments and without these elements. It is read once from start to end, so a page full of
+    openings that never end costs no extra time. One without an end stays in."""
+    out, at, endless = [], 0, set()
+    for m in re.finditer(rf"(?i)<({names})\b|<!--", text):
+        kind = (m.group(1) or "").lower()
+        if m.start() < at or kind in endless:
+            continue
+        end = re.compile(rf"(?i)</{kind}\s*>" if kind else "-->").search(text, m.end())
+        if end:
+            out += [text[at:m.start()], " "]
+            at = end.end()
+        else:
+            endless.add(kind)
+    return "".join(out) + text[at:]
+
+
+def replace_tags(pattern, new, text):
+    """re.sub for tags. Nothing after the last > can be a tag, so that part is not searched."""
+    end = text.rfind(">") + 1
+    return re.sub(pattern, new, text[:end]) + text[end:]
+
+
 def to_text(raw):
-    raw = re.sub(r"(?is)<(script|style|noscript|svg|template)\b.*?</\1\s*>", " ", raw)
-    raw = re.sub(r"(?i)</?(p|div|li|h\d|tr|br|section|article|table|dt|dd|pre)\b[^>]*>", "\n", raw)
-    return html.unescape(re.sub(r"<[^>]+>", " ", raw))
+    raw = without_blocks(raw, "script|style|noscript|svg|template")
+    raw = replace_tags(r"(?i)</?(p|div|li|h\d|tr|br|section|article|table|dt|dd|pre)\b[^>]*>", "\n", raw)
+    return html.unescape(replace_tags(r"<[^>]+>", " ", raw))
 
 
 def is_public(url):
@@ -163,13 +190,13 @@ def fetch(url, timeout):
             charset = r.headers.get_content_charset() or "utf-8"
     except urllib.error.HTTPError as exc:
         return "", f"the page answers {exc.code}" + (" (gone)" if exc.code in (404, 410) else " (open it yourself)")
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, http.client.HTTPException) as exc:
         return "", f"no answer ({type(exc).__name__})"
     if kind == "application/pdf" or raw[:5] == b"%PDF-":
         return "", "a PDF: open it yourself"
     try:
         text = raw.decode(charset, "replace")
-    except LookupError:
+    except (LookupError, UnicodeError):
         text = raw.decode("utf-8", "replace")
     text = to_text(text) if "<" in text[:2000] else text
     return (text, "") if len(text.split()) >= 60 else ("", f"only {len(text.split())} words without a browser: open it yourself")
@@ -278,7 +305,7 @@ def main(argv=None):
     for name in ORDER:
         for claim, result, passage, detail, url in results:
             if result == name:
-                print(f"{name}\n  claim  {claim}\n" + (f"  page   {passage}\n" if passage else "") + (f"  why    {detail}\n" if detail else "") + f"  {url}\n")
+                print(f"{name}\n  claim  {plain(claim)}\n" + (f"  page   {passage}\n" if passage else "") + (f"  why    {plain(detail)}\n" if detail else "") + f"  {plain(url)}\n")
     if args.out:
         with open(args.out, "x", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
