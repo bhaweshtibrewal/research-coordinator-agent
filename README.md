@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Research Coordinator Agent: Parallel narrow research briefs with every link checked. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Research Coordinator Agent: Catch the claim in a research report that cites a page its sources list never named. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Research Coordinator Agent: AI agent skill
@@ -22,23 +22,6 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 **Research Coordinator Agent** (job title: Research Coordinator) is a free, open-source AI agent skill. It splits a research question into narrow reader briefs run in parallel, caps each answer, checks every cited link and merges only verified findings. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
-
-**An AI wrote you a report with thirty links. All of them work. Do the pages say it?** Give it the report:
-
-```text
-$ python3 scripts/page_says.py report.md --live
-OTHER NUMBER
-  claim  Slotly is free for up to 100 bookings a month.
-  page   Slotly pricing. The free plan covers up to 50 bookings a month and one calendar.
-LIMIT
-  claim  Bookwell stores all data in the EU.
-  page   Bookwell stores booking data in the EU. > Support tickets and backups are stored in the United States.
-  why    the claim says "all", the page does not say it here
-```
-
-Shortened, from the invented sample in the repo. The sentence after ">" is where the exception stands. It finds numbers, quotes and
-words. It does not judge meaning: you read the passage. THERE can still be wrong when the page limits the claim in other words, in a
-table or in another language. Run it inside `skills/research-coordinator-agent/`.
 
 <h3>One ask per reader</h3>
 
@@ -87,8 +70,7 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/research-coordinator-agent
 cd research-coordinator-agent/examples
-python3 ../skills/research-coordinator-agent/scripts/page_says.py   each claim beside the page it cites
-skills/research-coordinator-agent/scripts/fanout.py briefs questions.txt --out briefs --cap 600
+python3 ../skills/research-coordinator-agent/scripts/fanout.py briefs questions.txt --out briefs --cap 600
 python3 ../skills/research-coordinator-agent/scripts/fanout.py cite-check report.md
 python3 ../skills/research-coordinator-agent/scripts/fanout.py cite-check report-fixed.md
 ```
