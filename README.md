@@ -37,7 +37,8 @@ LIMIT
 ```
 
 Shortened, from the invented sample in the repo. The sentence after ">" is where the exception stands. It finds numbers, quotes and
-words. It does not judge meaning: you read the passage. Run it inside `skills/research-coordinator-agent/`.
+words. It does not judge meaning: you read the passage. THERE can still be wrong when the page limits the claim in other words, in a
+table or in another language. Run it inside `skills/research-coordinator-agent/`.
 
 <h3>One ask per reader</h3>
 
