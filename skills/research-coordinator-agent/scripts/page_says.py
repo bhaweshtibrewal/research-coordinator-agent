@@ -10,11 +10,14 @@ Results, worst first:
   OTHER NUMBER   the passage about this has another number, and the claim's number is nowhere on the page
   NOT THERE      the page does not hold the number, the quote or the words
   FAR APART      the number is on the page, but not where the page talks about this
-  THERE          number and words stand together. Read the passage: it can still say the opposite. After ">" comes the next
-                 sentence, because the exception often stands there
+  LIMIT          number and words stand together, but the page has a word such as only, not, up to, except, beta or a plan name that
+                 the claim lacks. Or the claim says every, all, free or always and the page does not. The words are printed
+  THERE          number and words stand together and no such word was found. Read the passage: it can still say the opposite.
+                 After ">" comes the next sentence, because the exception often stands there
   NOT READ       the page refused, is a PDF, is empty without a browser or was not saved
 
-It does NOT judge meaning: "not", "up to" and "only in 2019" are yours to read. It reads digits (also with
+It does NOT judge meaning. LIMIT is a list of English words: a limit in other words, in a table, in another language or further down
+the page stays THERE. Some LIMIT lines are harmless. It reads digits (also with
 million or billion) and English number words up to twelve. Without --live nothing is sent. With --live it sends one plain request to each address and
 refuses addresses inside your own network. Standard library only.
 Exit code: 0 all THERE, 1 something to look at, 2 nothing was checked.
@@ -42,7 +45,21 @@ NUMBER = re.compile(r"(?<![\w.,-])[$€£₹]?(\d{1,3}(?:[,  ' ]\d{2,3})+(?:\
 COMMON = set("about above after again also although among because been before being between both could does during each every from have having "
              "here into itself just like made make many more most much only other over same should some such than that their them then there these "
              "they this those through under until using very were what when where which while with within without would your default".split())
-ORDER = ["OTHER NUMBER", "NOT THERE", "FAR APART", "NOT READ", "THERE"]
+ORDER = ["OTHER NUMBER", "NOT THERE", "FAR APART", "LIMIT", "NOT READ", "THERE"]
+# Words that make a fact smaller or turn it round. One group is one meaning: the claim may use another word of the same group.
+SMALLER = [re.compile(rf"(?:{x})", re.I) for x in (
+    r"\b(?:only|solely|exclusively)\b", r"\b(?:not|no|never|cannot|neither|nor|none|unable|without)\b|n't\b",
+    r"\b(?:except\w*|exclud\w+|unless|other than|apart from)\b", r"\b(?:up to|at most|at least|no more than|maximum|minimum|or more|or less)\b",
+    r"\bfrom (?=[$€£₹]?\d)|\bstart(?:s|ing) (?:at|from)\b", r"\b(?:limited|restricted|some|most|certain|selected|eligible|partly|partially)\b",
+    r"\b(?:beta|preview|experimental|coming soon|planned|roadmap)\b", r"\b(?:deprecated|discontinued|retired|formerly|until)\b",
+    r"\b(?:billed|paid) (?:yearly|annually)\b|\b(?:annual|yearly) (?:billing|plan|payment|contract)\b", r"\b(?:add-on|extra (?:cost|charge|fee)|on request|contact sales)\b")]
+LARGER = [SMALLER[1]] + [re.compile(rf"\b(?:{x})\b", re.I) for x in ("all|every|each|any|everyone|everything|entire|whole", "always", "free|no cost|no charge|at no", "unlimited|no limit",
+                                                      "only|solely|exclusively", "fully|completely|100%")]
+TURNED = [tuple(re.compile(rf"\b(?:{x})\b", re.I) for x in pair) for pair in (
+    ("enabled?", "disabled?"), ("includ\\w+", "exclud\\w+"), ("supported", "unsupported"), ("required|mandatory", "optional"), ("allow\\w*|permit\\w*", "forbid\\w*|prohibit\\w*|ban(?:s|ned)?"),
+    ("increas\\w+|rose|grew|grow\\w*|up", "decreas\\w+|fell|dropp?\\w*|shr[aiu]nk\\w*|down"), ("before", "after"), ("more|higher|faster", "less|fewer|lower|slower"), ("opt-in", "opt-out"))]
+PLAN = re.compile(r"\b(Free|Basic|Starter|Hobby|Personal|Individual|Pro|Professional|Plus|Premium|Teams?|Business|Growth|Scale|Enterprise)\b|\b(\w+)(?= (?:plan|tier|edition|subscription)s?\b)")
+NO_PLAN = set("the this that a an every all paid our your each which any no its their same one two both these those other current new right most some".split())
 MAX_BYTES = 4_000_000
 
 
@@ -232,6 +249,26 @@ def excerpt(text, marks, size=300):
     return ("..." if start else "") + text[start:start + size].strip() + ("..." if start + size < len(text) else "")
 
 
+def limits(claim, passage, after):
+    """What the page says smaller or the other way round than the claim, in words. Empty when nothing was found."""
+    claim, near = plain(claim), passage + " " + after
+    page_only = [m[0] for rx in SMALLER if (m := rx.search(near)) and not rx.search(claim)]
+    claim_only = [m[0] for rx in LARGER if (m := rx.search(claim)) and not rx.search(near)]
+
+    plans = lambda text: {w.lower(): w for m in PLAN.finditer(text) if (w := m[1] or m[2]).lower() not in NO_PLAN}
+    here, there = plans(claim), plans(passage)
+    page_only += [w for k, w in there.items() if not re.search(rf"\b{re.escape(k)}\b", claim, re.I)]
+    claim_only += [w for k, w in here.items() if not re.search(rf"\b{re.escape(k)}\b", passage, re.I) and w not in claim_only]
+    for pair in TURNED:
+        for one, other in (pair, pair[::-1]):
+            mine, theirs = one.search(claim), other.search(passage)
+            if mine and theirs and not one.search(passage) and not other.search(claim):
+                page_only.append(theirs[0])
+    say = lambda words: ", ".join(f'"{w.strip()}"' for w in dict.fromkeys(words))
+    return "; ".join(x for x in ((f"the page says {say(page_only)}, the claim does not" if page_only else ""),
+                                 (f"the claim says {say(claim_only)}, the page does not say it here" if claim_only else "")) if x)
+
+
 def judge(claim, page):
     """(result, passage, detail)"""
     lines = [plain(x) for x in re.split(r"\n+|(?<=[.!?])\s+", page)]
@@ -271,7 +308,8 @@ def judge(claim, page):
     apart = [want[n] for n in want if n not in near_numbers]
     if apart:
         return "FAR APART", passage, f"{', '.join(apart)} stands elsewhere on the page"
-    return "THERE", passage, ""
+    less = limits(claim, best, after)
+    return ("LIMIT", passage, less) if less else ("THERE", passage, "")
 
 
 def main(argv=None):

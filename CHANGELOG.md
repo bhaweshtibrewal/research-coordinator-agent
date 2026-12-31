@@ -2,6 +2,11 @@
 
 All notable changes to Research Coordinator Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+- Fixed: `page_says.py` said THERE to "SSO on every plan" when the page says "on the Enterprise plan only". A new result LIMIT names the word: only, not, up to, except, beta or a plan name that the claim lacks. It also names "every", "free" or "always" in a claim when the page does not say it. **Reports with 0 problems before can have LIMIT lines and exit code 1 now.** Run important reports again.
+- It is a list of English words. Some LIMIT lines are harmless, and a limit in other words or in a table still comes back as THERE.
+
 ## v0.5.1
 
 Fixes to `page_says.py`.

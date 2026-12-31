@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/research-coordinator-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # Research Coordinator Agent
@@ -37,8 +37,9 @@ python3 scripts/page_says.py scripts/sample-report/report.md --pages scripts/sam
 | OTHER NUMBER | The passage has another number and the claim's is nowhere on the page | Open the page. Usually the claim is wrong or old: take the page's number |
 | NOT THERE | No such number, quote or topic | Out, or find the page that says it |
 | FAR APART | The number belongs to something else on the page | Read both places. Two facts were often glued together |
+| LIMIT | It is there, and the page has "only", "not", "up to", "beta" or a plan name that the claim lacks. Or the claim says "every" and the page does not | Read the words it names. Often true with a correction, sometimes the opposite, sometimes harmless |
 | NOT READ | Refused, PDF or empty without a browser | Open it yourself. It is not evidence yet |
-| THERE | Number and words stand together | Read the passage and the sentence after ">". Look for "not", "up to", "except", a year, a plan name |
+| THERE | Number and words stand together and no such word was found | Read the passage and the sentence after ">". A limit in other words, a table or another language is not seen |
 
 Give back three lists: **use**, **use with this correction** and **do not use**, each with the page and its words. Then the one
 conclusion of the report that no longer stands. The script does not judge meaning. You do, from the passage.

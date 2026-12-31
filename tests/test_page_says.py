@@ -35,7 +35,7 @@ def result(claim, page=PAGE):
 
 def test_sample():
     code, out = run(str(ROOT / "sample-report/report.md"), "--pages", str(ROOT / "sample-report/pages"))
-    assert code == 1 and "5 claims, 4 pages: 1 other number, 1 not there, 1 far apart, 2 there. 1 sentence(s)" in out, out
+    assert code == 1 and "5 claims, 4 pages: 1 other number, 1 not there, 1 far apart, 1 limit, 1 there. 1 sentence(s)" in out, out
     assert "United States" in out and out.index("OTHER NUMBER") < out.index("THERE\n  claim  Slotly takes")
 
 
@@ -106,3 +106,46 @@ def test_openings_that_never_end_cost_no_extra_time():
         ps.to_text(piece * (1_000_000 // len(piece)))
     assert time.perf_counter() - start < 30
     assert ps.to_text("a<SVG x>b</svg >c<script>d</script>e<style f").split() == ["a", "c", "e<style", "f"]
+
+
+# A blind reader of 2026-12-31: "SSO on every plan" against a page that says "on the Enterprise plan only" came back as THERE.
+LIMITED = [
+    ("Harbourly offers SSO on every plan.", "Harbourly offers SSO on the Enterprise plan only."),
+    ("Harbourly has SSO on every plan.", "Security. Harbourly has SSO. Enterprise plan only."),
+    ("Harbourly includes SSO in all plans", "Harbourly includes SSO in the Enterprise plan"),
+    ("Harbourly includes SSO in the Free plan", "Harbourly includes SSO in the Enterprise plan"),
+    ("Harbourly stores customer data in Europe", "Harbourly does not store customer data in Europe"),
+    ("Harbourly doesn't store customer data in Europe", "Harbourly stores customer data in Europe"),
+    ("Harbourly exports calendar data", "Harbourly exports calendar data, except shared calendars"),
+    ("Harbourly allows 50 bookings a month", "Harbourly allows up to 50 bookings a month"),
+    ("Harbourly costs 12 euros a month", "Harbourly costs from 12 euros a month"),
+    ("Harbourly costs 12 euros a month", "Harbourly costs 12 euros a month, billed yearly"),
+    ("Harbourly supports offline bookings", "Harbourly supports offline bookings (beta)"),
+    ("Harbourly supports offline bookings", "Harbourly no longer supports offline bookings"),
+    ("Harbourly deletes backups always after a month", "Harbourly deletes most backups after a month"),
+    ("Harbourly is free for schools", "Harbourly has discounts for schools"),
+    ("Encryption is enabled for bookings", "Encryption is disabled for bookings"),
+    ("Bookings increased after the Harbourly launch", "Bookings decreased after the Harbourly launch"),
+    ("Only owners see the bookings of Harbourly", "Owners and guests see the bookings of Harbourly"),
+]
+
+
+def test_a_limit_or_a_contradiction_is_never_there():
+    wrong = [(c, p, result(c, p)) for c, p in LIMITED if result(c, p) == "THERE"]
+    assert not wrong, wrong
+    got, passage, why = ps.judge(*LIMITED[0])
+    assert got == "LIMIT" and "only" in why and "Enterprise" in why and "every" in why and passage, (got, why)
+
+
+def test_the_same_limit_on_both_sides_is_there():
+    for c, p in (("Harbourly offers SSO on the Enterprise plan only", "Harbourly offers SSO on the Enterprise plan only."),
+                 ("Harbourly has SSO on all plans", "Harbourly has SSO on every plan."), ("Harbourly does not sell customer data", "We at Harbourly don't sell customer data."),
+                 ("Harbourly allows up to 50 bookings", "Harbourly allows up to 50 bookings."), ("Harbourly runs in 40 countries", "Harbourly runs in 40 countries.")):
+        assert result(c, p) == "THERE", (c, p, ps.judge(c, p))
+
+
+def test_a_limit_counts_in_the_exit_code_and_the_summary():
+    folder = pathlib.Path(tempfile.mkdtemp())
+    (folder / "a.txt").write_text("https://a.example/x\nHarbourly offers SSO on the Enterprise plan only.\n", encoding="utf-8")
+    code, out = run(tmp("Harbourly offers SSO on every plan [a](https://a.example/x).\n"), "--pages", str(folder))
+    assert code == 1 and "LIMIT\n" in out and "1 limit" in out and "0 there" not in out and "THERE\n" not in out, out

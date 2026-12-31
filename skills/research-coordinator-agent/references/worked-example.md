@@ -14,10 +14,11 @@ NOT THERE
   claim  Calendra says it "never charges for cancelled bookings".
 FAR APART
   claim  Bookwell has 1.2 million users in 40 countries.
-THERE
+LIMIT
   claim  Bookwell stores all data in the EU.
   page   Bookwell stores booking data in the EU. > Support tickets and backups are stored in the United States.
-5 claims, 4 pages: 1 other number, 1 not there, 1 far apart, 2 there. 1 sentence(s) with a number but no link were not checked.
+  why    the claim says "all", the page does not say it here
+5 claims, 4 pages: 1 other number, 1 not there, 1 far apart, 1 limit, 1 there. 1 sentence(s) with a number but no link were not checked.
 ```
 
 Shortened. All four links work, so a check of the links alone finds nothing.
@@ -32,7 +33,7 @@ Shortened. All four links work, so a check of the links alone finds nothing.
 | Not checked | The market grows by 14% a year | No source given |
 
 What no longer stands: "take Slotly, it is free". At 80 bookings it costs 12 euros a month plus 1.5% of each payment. The Bookwell line
-said THERE and was still wrong in part: that is why somebody reads the passage.
+is half true: LIMIT names the word to look at, a person decides. A limit in other words still comes back as THERE.
 
 # Worked example 2: three libraries times two attributes
 
