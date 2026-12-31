@@ -2,6 +2,12 @@
 
 All notable changes to Research Coordinator Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.3
+
+- The page has a new title: "Research Coordinator: deep research you can check line by line". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.2
 
 - Fixed: `page_says.py` said THERE to "SSO on every plan" when the page says "on the Enterprise plan only". A new result LIMIT names the word: only, not, up to, except, beta or a plan name that the claim lacks. It also names "every", "free" or "always" in a claim when the page does not say it. **Reports with 0 problems before can have LIMIT lines and exit code 1 now.** Run important reports again.
