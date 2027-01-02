@@ -201,3 +201,18 @@ def test_footnotes_without_a_heading():
 
 def test_an_address_with_an_accent_can_be_asked_for():
     assert ps.sendable("https://de.wikipedia.org/wiki/Österreich?a=%20ü&b=1") == "https://de.wikipedia.org/wiki/%C3%96sterreich?a=%20%C3%BC&b=1"
+
+
+def test_a_long_page_of_repeated_pieces_is_read_in_seconds():
+    import subprocess
+    import sys
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import fanout, page_says as p\n"
+            "for piece in ('1-', '1k-', '2024-05-01-'): p.numbers(piece * 20000)\n"
+            "for piece in ('\\n', '\\n\\n'): p.from_report(piece * 20000 + 'x'); fanout.split_body(piece * 20000 + 'x')")
+    subprocess.run([sys.executable, "-c", code, str(ROOT)], check=True, timeout=15)
+
+
+def test_a_mail_address_is_no_number_and_a_heading_after_blank_lines_is_found():
+    assert ps.numbers("Write to 24-7-help@a.example or wait 5 days") == {5.0: "5"}
+    claims, _ = ps.from_report("It has 3 parts [1].\n\n\n   \n  ## Sources: \n\n1. https://a.example/x\n")
+    assert [u for _, u in claims] == [["https://a.example/x"]], claims

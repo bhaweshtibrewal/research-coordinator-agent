@@ -9,7 +9,7 @@ authors:
 repository-code: "https://github.com/bhaweshtibrewal/research-coordinator-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.5.5"
+version: "0.5.6"
 date-released: 2027-01-02
 keywords:
   - "Research Coordinator AI agent"

@@ -2,6 +2,11 @@
 
 All notable changes to Research Coordinator Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.6
+
+- Fixed: a page or report with one very long run of numbers or dates joined by hyphens could keep `page_says.py` busy for a very long time. v0.5.5 brought this in. Such a page is read in a moment now.
+- Fixed: thousands of empty lines in a report made both scripts slow. They no longer do.
+
 ## v0.5.5
 
 - `page_says.py` reads versions, dates and ranges in full. Before, Python 3.12.1 against a page with 3.12.4, 10-20 against 10-50 and two different days of one year all came back as THERE.

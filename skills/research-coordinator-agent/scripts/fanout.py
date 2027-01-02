@@ -30,7 +30,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 URL_RE = re.compile(r"https?\\?://(?:[^\s<>\"'()\[\]]|\([^\s<>\"'()\[\]]*\))+")  # a pair of brackets inside belongs to the address
-SOURCES_HEAD = re.compile(r"^\s*(#+\s*)?\**(sources|works cited|references|bibliography|citations)\**\s*:?\**\s*$", re.I | re.M)
+SOURCES_HEAD = re.compile(r"^[^\S\n]*(#+[^\S\n]*)?\**(sources|works cited|references|bibliography|citations)\**[^\S\n]*:?\**[^\S\n]*$", re.I | re.M)
 ANSWER_HEAD = re.compile(r"^\s*\**ANSWER\**:\**\s*")
 BRIEF = """READER BRIEF {n} of {total}
 Question: {q}

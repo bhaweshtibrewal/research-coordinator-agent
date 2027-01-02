@@ -39,10 +39,10 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 URL = re.compile(r"https?\\?://[^\s<>\"'\]|]+")
-HEAD = re.compile(r"^\s*(?:#+\s*)?\**(?:sources|works cited|references|bibliography|citations|quellen|fuentes|références|fontes)\**\s*:?\s*$", re.I | re.M)
+HEAD = re.compile(r"^[^\S\n]*(?:#+[^\S\n]*)?\**(?:sources|works cited|references|bibliography|citations|quellen|fuentes|références|fontes)\**[^\S\n]*:?[^\S\n]*$", re.I | re.M)
 WORDS = dict(zip("one two three four five six seven eight nine ten eleven twelve".split(), range(1, 13)))
 SCALE = {"k": 1e3, "thousand": 1e3, "million": 1e6, "mn": 1e6, "m": 1e6, "hundred": 100, "dozen": 12, "lakh": 1e5, "lakhs": 1e5, "crore": 1e7, "crores": 1e7, "billion": 1e9, "bn": 1e9, "b": 1e9, "trillion": 1e12}
-NUMBER = re.compile(r"(?:(?<![\w.,-])|(?<=[\d%]-)|(?<=\d[kKmMbB]-))[$€£₹]?(\d{1,3}(?:[,  ' ]\d{2,3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)(?:(?:\s*|-)((?i:hundred|dozen|thousand|lakhs?|million|crores?|billion|trillion|mn|bn))\b|\s*([kKmMbB])\b)?(?![\w-]*\w@)")
+NUMBER = re.compile(r"(?:(?<![\w.,-])|(?<=[\d%]-)|(?<=\d[kKmMbB]-))[$€£₹]?(\d{1,3}(?:[,  ' ]\d{2,3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)(?:(?:\s*|-)((?i:hundred|dozen|thousand|lakhs?|million|crores?|billion|trillion|mn|bn))\b|\s*([kKmMbB])\b)?(?![\w-]{0,64}\w@)")
 # 3.12.1, 2.0.0-beta.2 and 2024-05-01 are one thing each: compared as they are written, never in part.
 WHOLE = re.compile(r"(?<![\w.,-])v?(\d+(?:\.\d+){2,}(?:-?(?:alpha|beta|rc|dev|pre|preview|post|a|b)[.-]?\d*\b)?|\d{4}-\d\d-\d\d(?!\d))", re.I)
 IN_WORDS = re.compile(r"\b(?:W)(?:(?:\s+and\s+|[\s-]+)(?:W))*\b(?:\s+and\s+a\s+(?:half|quarter)\b)?".replace("W", "|".join(WORDS) + "|thirteen|fourteen|fifteen|sixteen|seventeen|"
