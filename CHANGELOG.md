@@ -2,6 +2,10 @@
 
 All notable changes to Research Coordinator Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.7
+
+- Fixed: a saved answer from `.crew/` won over an option that you typed in its short form. Typing the start of an option now counts the same as typing it in full.
+
 ## v0.5.6
 
 - Fixed: a page or report with one very long run of numbers or dates joined by hyphens could keep `page_says.py` busy for a very long time. v0.5.5 brought this in. Such a page is read in a moment now.

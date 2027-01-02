@@ -1,7 +1,7 @@
 {
   "name": "research-coordinator-agent",
   "description": "Use when an AI deep-research report is about to be relied on, when you want to know whether the cited pages really say what the report claims, when a question needs many sources, a long docs site must be read or several tools or libraries are to be compared with sources. Puts each claim beside the passage of the page it cites and shows where the page has another number, no such quote or an exception in the next sentence. Splits a wide question into narrow reader briefs that run in parallel, caps each answer and merges only verified findings into a claim ledger. Not for checking claims in a finished draft (use fact-checker-agent) or for market facts and the competitor register (use market-research-analyst-agent).",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
