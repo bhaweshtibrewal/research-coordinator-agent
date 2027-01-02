@@ -2,6 +2,16 @@
 
 All notable changes to Research Coordinator Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.5
+
+- `page_says.py` reads versions, dates and ranges in full. Before, Python 3.12.1 against a page with 3.12.4, 10-20 against 10-50 and two different days of one year all came back as THERE.
+- `$3 Million` with a capital, lakh and crore now count. Before, `$3 Million` against a page with `$3 Billion` was THERE.
+- A number in words above twelve is no longer read in part (twenty-five was read as 5). The claim comes back as LIMIT with the words to compare yourself.
+- Two cells of a table, 10 and 100, are no longer read as 10100.
+- Marks behind the full stop, marks such as [1, 2] and footnotes without a heading now go to the right sentence. Before, two sentences were glued together and some were skipped.
+- `fanout.py` keeps an address with brackets whole, knows bold headings such as **Sources** and keeps a claim on two lines together with its link. "Not found." is no longer a claim.
+- An address with an accent can be asked for with `--live` and a server with a broken answer no longer stops the check.
+
 ## v0.5.4
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

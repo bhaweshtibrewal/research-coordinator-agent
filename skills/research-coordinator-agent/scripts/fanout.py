@@ -20,15 +20,18 @@ Standard library only.
 """
 import argparse
 import csv
+import http.client
 import os
 import re
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import quote, urlsplit
 
-URL_RE = re.compile(r"https?\\?://[^\s<>\"')\]]+")
-SOURCES_HEAD = re.compile(r"^\s*(#+\s*)?(sources|works cited|references|bibliography|citations)\s*:?\s*$", re.I | re.M)
+URL_RE = re.compile(r"https?\\?://(?:[^\s<>\"'()\[\]]|\([^\s<>\"'()\[\]]*\))+")  # a pair of brackets inside belongs to the address
+SOURCES_HEAD = re.compile(r"^\s*(#+\s*)?\**(sources|works cited|references|bibliography|citations)\**\s*:?\**\s*$", re.I | re.M)
+ANSWER_HEAD = re.compile(r"^\s*\**ANSWER\**:\**\s*")
 BRIEF = """READER BRIEF {n} of {total}
 Question: {q}
 Scratch folder: {scratch} (write only here)
@@ -74,7 +77,7 @@ def narrow_issues(q, max_words=30):
 
 
 def cmd_briefs(args):
-    qs = [line.strip() for line in Path(args.questions).read_text(encoding="utf-8").splitlines()
+    qs = [line.strip() for line in Path(args.questions).read_text(encoding="utf-8-sig").splitlines()
           if line.strip() and not line.strip().startswith("#")]
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -95,9 +98,9 @@ def cmd_check_returns(args):
     files = sorted(p for p in Path(args.dir).iterdir() if p.suffix in (".md", ".txt") and p.is_file())
     bad = 0
     for p in files:
-        text = p.read_text(encoding="utf-8")
+        text = p.read_text(encoding="utf-8-sig")
         body, sources = split_body(text)
-        body = re.sub(r"^\s*ANSWER:\s*", "", body.strip())
+        body = ANSWER_HEAD.sub("", body.strip())
         problems = []
         if len(body) > args.cap:
             problems.append(f"{len(body)} chars, over the {args.cap} cap")
@@ -113,13 +116,15 @@ def cmd_check_returns(args):
 
 
 def status(url, timeout):
+    parts = urlsplit(url)  # accents have to be written the way a request needs them
+    url = parts._replace(path=quote(parts.path, safe="%/:@!$&'()*+,;=~"), query=quote(parts.query, safe="%/:@!$&'()*+,;=~?[]|")).geturl()
     req = urllib.request.Request(url, method="GET", headers={"User-Agent": "research-fan-out-link-check"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return str(resp.status)
     except urllib.error.HTTPError as exc:
         return str(exc.code)
-    except (urllib.error.URLError, OSError, ValueError) as exc:
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as exc:
         return "error: " + type(exc).__name__
 
 
@@ -133,7 +138,7 @@ def cite_report(text):
 
 
 def cmd_cite_check(args):
-    r = cite_report(Path(args.report).read_text(encoding="utf-8"))
+    r = cite_report(Path(args.report).read_text(encoding="utf-8-sig"))
     if not r["has_sources"]:
         print("WARN   no sources section found (looked for Sources, Works cited, References)")
     print(f"links used in body: {len(r['used'])} | listed in sources: {len(r['listed'])}")
@@ -156,25 +161,33 @@ def cmd_cite_check(args):
 
 
 LEDGER_COLUMNS = ["id", "claim", "source", "status", "checked_on", "evidence", "used_as_evidence", "note"]
-SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"(])")
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"(])(?!\(\[|\(https?:)")
+LINK_BEHIND = re.compile(r"([.!?])((?:\s*(?:\(\[[^\]]*\]\(https?:(?:[^\s()]|\([^\s()]*\))*\)\)|\(https?:(?:[^\s()]|\([^\s()]*\))*\)))+)(?=\s|$)")  # a link behind the full stop belongs to the sentence before
 BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 
 
 def claims_from_answer(text):
     """Return [(claim, source)] from one reader answer. Bullets are claims; prose is split into sentences."""
     body, sources = split_body(text)
-    body = re.sub(r"^\s*ANSWER:\s*", "", body.strip())
+    body = ANSWER_HEAD.sub("", body.strip())
     listed = list(dict.fromkeys(urls(sources)))
-    out = []
-    for line in body.splitlines():
+    out, lines = [], []
+    for line in body.splitlines():  # a line that only goes on with the one above is not a claim of its own
+        above = lines[-1] if lines else ""
+        if above.strip() and line.strip() and not BULLET.match(line) and (
+                (BULLET.match(above) and line[0].isspace()) or (line.strip()[0].islower() and above.rstrip()[-1] not in ".!?:")):
+            lines[-1] = above.rstrip() + " " + line.strip()
+        else:
+            lines.append(line)
+    for line in lines:
         if not line.strip():
             continue
-        parts = [BULLET.sub("", line).strip()] if BULLET.match(line) else SENTENCE_SPLIT.split(line.strip())
+        parts = [BULLET.sub("", line).strip()] if BULLET.match(line) else SENTENCE_SPLIT.split(LINK_BEHIND.sub(r"\2\1", line.strip()))
         for part in parts:
             inline = urls(part)
             claim = URL_RE.sub("", part)
-            claim = re.sub(r"\(\s*\)|\[\s*\]", "", claim).strip(" -:;,")
-            if len(claim) < 3 or claim.lower() == "not found":
+            claim = re.sub(r"\s+(?=[.!?](?:\s|$))", "", re.sub(r"\(\s*\)|\[\s*\]", "", claim)).strip(" -:;,")
+            if len(claim) < 3 or claim.lower().strip(" .!*") == "not found":
                 continue
             source = inline[0] if inline else (listed[0] if len(listed) == 1 else "")
             out.append((claim, source))
@@ -185,7 +198,7 @@ def cmd_merge(args):
     files = sorted(p for p in Path(args.dir).iterdir() if p.suffix in (".md", ".txt") and p.is_file())
     rows, nosrc = [], 0
     for r, p in enumerate(files, 1):
-        for c, (claim, source) in enumerate(claims_from_answer(p.read_text(encoding="utf-8")), 1):
+        for c, (claim, source) in enumerate(claims_from_answer(p.read_text(encoding="utf-8-sig")), 1):
             nosrc += not source
             rows.append({"id": f"R{r:02d}-{c:02d}", "claim": claim, "source": source, "status": "",
                          "checked_on": "", "evidence": "", "used_as_evidence": "", "note": ""})

@@ -11,7 +11,8 @@ Results, worst first:
   NOT THERE      the page does not hold the number, the quote or the words
   FAR APART      the number is on the page, but not where the page talks about this
   LIMIT          number and words stand together, but the page has a word such as only, not, up to, except, beta or a plan name that
-                 the claim lacks. Or the claim says every, all, free or always and the page does not. The words are printed
+                 the claim lacks. Or the claim says every, all, free or always and the page does not. The words are printed.
+                 Also for a number in words above twelve: it is not read, so compare it yourself
   THERE          number and words stand together and no such word was found. Read the passage: it can still say the opposite.
                  After ">" comes the next sentence, because the exception often stands there
   NOT READ       the page refused, is a PDF, is empty without a browser or was not saved
@@ -35,13 +36,17 @@ import unicodedata
 import urllib.error
 import urllib.request
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 URL = re.compile(r"https?\\?://[^\s<>\"'\]|]+")
 HEAD = re.compile(r"^\s*(?:#+\s*)?\**(?:sources|works cited|references|bibliography|citations|quellen|fuentes|références|fontes)\**\s*:?\s*$", re.I | re.M)
 WORDS = dict(zip("one two three four five six seven eight nine ten eleven twelve".split(), range(1, 13)))
-SCALE = {"k": 1e3, "thousand": 1e3, "million": 1e6, "mn": 1e6, "m": 1e6, "billion": 1e9, "bn": 1e9, "b": 1e9, "trillion": 1e12}
-NUMBER = re.compile(r"(?<![\w.,-])[$€£₹]?(\d{1,3}(?:[,  ' ]\d{2,3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)(?:\s*(thousand|million|billion|trillion|mn|bn|[kKmMbB])\b)?(?![\w-]*\w@)")
+SCALE = {"k": 1e3, "thousand": 1e3, "million": 1e6, "mn": 1e6, "m": 1e6, "hundred": 100, "dozen": 12, "lakh": 1e5, "lakhs": 1e5, "crore": 1e7, "crores": 1e7, "billion": 1e9, "bn": 1e9, "b": 1e9, "trillion": 1e12}
+NUMBER = re.compile(r"(?:(?<![\w.,-])|(?<=[\d%]-)|(?<=\d[kKmMbB]-))[$€£₹]?(\d{1,3}(?:[,  ' ]\d{2,3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)(?:(?:\s*|-)((?i:hundred|dozen|thousand|lakhs?|million|crores?|billion|trillion|mn|bn))\b|\s*([kKmMbB])\b)?(?![\w-]*\w@)")
+# 3.12.1, 2.0.0-beta.2 and 2024-05-01 are one thing each: compared as they are written, never in part.
+WHOLE = re.compile(r"(?<![\w.,-])v?(\d+(?:\.\d+){2,}(?:-?(?:alpha|beta|rc|dev|pre|preview|post|a|b)[.-]?\d*\b)?|\d{4}-\d\d-\d\d(?!\d))", re.I)
+IN_WORDS = re.compile(r"\b(?:W)(?:(?:\s+and\s+|[\s-]+)(?:W))*\b(?:\s+and\s+a\s+(?:half|quarter)\b)?".replace("W", "|".join(WORDS) + "|thirteen|fourteen|fifteen|sixteen|seventeen|"
+                      "eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|dozen|thousand|lakh|million|crore|billion|trillion"), re.I)
 COMMON = set("about above after again also although among because been before being between both could does during each every from have having "
              "here into itself just like made make many more most much only other over same should some such than that their them then there these "
              "they this those through under until using very were what when where which while with within without would your default".split())
@@ -72,21 +77,35 @@ def value(text, scale=""):
     t = re.sub(r"[  ' ]", "", text)
     if re.fullmatch(r"\d{1,3}(,\d{2,3})*,\d{3}(\.\d+)?", t):
         t = t.replace(",", "")
-    return round(float(t.replace(",", ".")) * SCALE.get(scale.lower(), 1), 6)
+    return round(float(t.replace(",", ".")) * (SCALE[scale.lower()] if scale else 1), 6)
+
+
+def read_numbers(text):
+    """({value: as written}, {numbers it cannot read in full}). Names such as GPT-4, v2 or ISO27001 are not numbers."""
+    out, unread = {}, {}
+
+    def whole(m):
+        out.setdefault(m.group(1).lower(), m.group(1))
+        return " "
+
+    def digits(m):
+        try:
+            out.setdefault(value(m.group(1), m.group(2) or m.group(3) or ""), m.group(0).strip() + "%" * (m.string[m.end():m.end() + 1] == "%"))
+        except (KeyError, ValueError):
+            unread[" ".join(m.group(0).lower().split())] = m.group(0).strip()
+        return " ; "
+
+    for m in IN_WORDS.finditer(NUMBER.sub(digits, WHOLE.sub(whole, text))):
+        word = " ".join(re.split(r"[\s-]+", m.group(0).lower()))
+        if word in WORDS and word != "one":
+            out.setdefault(float(WORDS[word]), m.group(0))
+        elif word != "one":
+            unread[word] = m.group(0)
+    return out, unread
 
 
 def numbers(text):
-    """{value: as written}. Names such as GPT-4, v2 or ISO27001 are not numbers."""
-    out = {}
-    for m in NUMBER.finditer(text):
-        try:
-            out.setdefault(value(m.group(1), m.group(2) or ""), m.group(0).strip() + "%" * (text[m.end():m.end() + 1] == "%"))
-        except ValueError:
-            continue
-    for m in re.finditer(r"[A-Za-z]+", text):
-        if m.group(0).lower() in WORDS and m.group(0).lower() != "one":
-            out.setdefault(float(WORDS[m.group(0).lower()]), m.group(0))
-    return out
+    return read_numbers(text)[0]
 
 
 def stems(text):
@@ -106,6 +125,19 @@ def clean(url):
     return url.split("#:~:text")[0]
 
 
+# [1] or ([site](address)) behind the full stop belongs to the sentence before it.
+BEHIND = re.compile(r"([.!?])((?:\s*(?:\[\^?\d{1,3}\](?!\()|\(\[[^\]]{0,300}\]\((?:[^()\s]|\([^()\s]*\))*\)\)))+)(?=\s|$)")
+
+
+def each_mark(m, numbered):
+    """[1, 3-5] as [1][3][4][5]. Left as it is when one of them is not in the list of sources."""
+    out = []
+    for piece in re.split(r"[,;]", m.group(1)):
+        ends = [int(n) for n in re.findall(r"\d+", piece)]
+        out += range(ends[0], ends[-1] + 1)
+    return "".join(f"[{n}]" for n in out) if out and all(str(n) in numbered for n in out) else m.group(0)
+
+
 def from_report(text):
     """[(claim, [addresses])]: sentences with a link, or with [n] marks that point into the list of sources."""
     m = None
@@ -113,6 +145,8 @@ def from_report(text):
         pass
     body, listed = (text[:m.start()], text[m.end():]) if m else (text, "")
     numbered = {}
+    notes = re.compile(r"^ {0,3}\[\^?\d{1,3}\]:.*$", re.M)  # [^1]: https://... may stand without a heading
+    listed, body = "\n".join([*notes.findall(body), listed]), notes.sub("", body)
     for line in listed.splitlines():
         n, url = re.match(r"\s*(?:[-*]\s*)?\[?\^?(\d{1,3})[\]).:]", line), URL.search(line)
         if n and url:
@@ -121,7 +155,8 @@ def from_report(text):
     for block in re.split(r"\n\s*\n|\n(?=\s*(?:[-*+]|\d+[.)]|\|)\s)", body):
         if block.lstrip().startswith("#"):
             block = block.partition("\n")[2]
-        block = " ".join(block.split())
+        block = re.sub(r"\[(\d{1,3}(?:\s*[,;–-]\s*\d{1,3})+)\](?!\()", lambda k: each_mark(k, numbered), " ".join(block.split()))
+        block = BEHIND.sub(r"\2\1", block)
         for part in re.split(r"(?<=[.!?])\s+(?=[A-Z\d\"À-ɏ])|(?<=[.!?]\))\s+|(?<=\)[.!?])\s+", block):
             urls = [clean(u) for u in URL.findall(re.sub(r"\]\(", "] ", part))]
             marks = re.findall(r"\[\^?(\d{1,3})\](?!\()", part)
@@ -174,6 +209,7 @@ def replace_tags(pattern, new, text):
 
 def to_text(raw):
     raw = without_blocks(raw, "script|style|noscript|svg|template")
+    raw = replace_tags(r"(?i)<t[dh]\b[^>]*>", " | ", raw)  # two cells with 10 and 100 are not 10 100
     raw = replace_tags(r"(?i)</?(p|div|li|h\d|tr|br|section|article|table|dt|dd|pre)\b[^>]*>", "\n", raw)
     return html.unescape(replace_tags(r"<[^>]+>", " ", raw))
 
@@ -196,12 +232,18 @@ class PublicOnly(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def sendable(url):
+    """The address with accents and other letters beyond a to z written the way a request needs them."""
+    p = urlsplit(url)
+    return p._replace(path=quote(p.path, safe="%/:@!$&'()*+,;=~"), query=quote(p.query, safe="%/:@!$&'()*+,;=~?[]|")).geturl()
+
+
 def fetch(url, timeout):
     """(text, problem)"""
     if not is_public(url):
         return "", "no public address behind this link"
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "research-page-check/1.0", "Accept": "text/html,text/plain,*/*;q=0.1"})
+        req = urllib.request.Request(sendable(url), headers={"User-Agent": "research-page-check/1.0", "Accept": "text/html,text/plain,*/*;q=0.1"})
         with urllib.request.build_opener(PublicOnly).open(req, timeout=timeout) as r:
             kind, raw = r.headers.get_content_type(), r.read(MAX_BYTES)
             charset = r.headers.get_content_charset() or "utf-8"
@@ -276,7 +318,7 @@ def judge(claim, page):
     whole = plain(page)
     quotes = [q for q in re.findall(r'"([^"]{12,})"', plain(claim))]
     lost = [q for q in quotes if q.casefold().rstrip(".,") not in whole.casefold()]
-    want, words = numbers(claim), stems(claim)
+    (want, unread), words = read_numbers(claim), stems(claim)
     best, score = "", (-1, 0)
     width = 3
     page_words = [stems(x) for x in lines]
@@ -309,6 +351,9 @@ def judge(claim, page):
     if apart:
         return "FAR APART", passage, f"{', '.join(apart)} stands elsewhere on the page"
     less = limits(claim, best, after)
+    unread = [w for k, w in unread.items() if k not in read_numbers(best)[1]]
+    if unread:
+        less = "; ".join(x for x in (f"not read: {', '.join(unread)}. Compare this number yourself", less) if x)
     return ("LIMIT", passage, less) if less else ("THERE", passage, "")
 
 

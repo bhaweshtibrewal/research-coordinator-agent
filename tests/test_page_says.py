@@ -42,7 +42,7 @@ def test_sample():
 def test_results():
     assert result("The free plan keeps 30 days of history") == "THERE"
     assert result("The free plan keeps 90 days of history") == "OTHER NUMBER"
-    assert result("The free plan keeps thirty days") in ("THERE", "NOT THERE")  # words above twelve are not read
+    assert result("The free plan keeps thirty days") in ("LIMIT", "NOT THERE")  # words above twelve are not read, and it says so
     assert result("The office in Lisbon has 30 desks") == "NOT THERE"
     assert result('It says "keeps your history forever and ever"') == "NOT THERE"
 
@@ -149,3 +149,55 @@ def test_a_limit_counts_in_the_exit_code_and_the_summary():
     (folder / "a.txt").write_text("https://a.example/x\nHarbourly offers SSO on the Enterprise plan only.\n", encoding="utf-8")
     code, out = run(tmp("Harbourly offers SSO on every plan [a](https://a.example/x).\n"), "--pages", str(folder))
     assert code == 1 and "LIMIT\n" in out and "1 limit" in out and "0 there" not in out and "THERE\n" not in out, out
+
+
+def test_versions_ranges_and_dates_are_read_in_full():
+    assert result("Harbourly runs on Python 3.12.1", "Harbourly runs on Python 3.12.4.") == "OTHER NUMBER"
+    assert result("Harbourly runs on Python 3.12.1", "Harbourly runs on Python v3.12.1.") == "THERE"
+    assert result("Harbourly runs on build 2.0.0-beta.2", "Harbourly runs on build 2.0.0-beta.1.") == "OTHER NUMBER"
+    assert result("Harbourly allows 10-20 bookings", "Harbourly allows 10-50 bookings.") == "OTHER NUMBER"
+    assert result("Harbourly takes 10%-20% of bookings", "Harbourly takes 10%-50% of bookings.") == "OTHER NUMBER"
+    assert result("Harbourly allows 10-20 bookings", "Harbourly allows 10 to 20 bookings.") == "THERE"
+    assert result("Harbourly closed on 2024-05-01", "Harbourly closed on 2024-09-01.") == "OTHER NUMBER"
+    assert ps.numbers("a loss of -5 and GPT-4") == {}
+
+
+def test_a_scale_word_counts_with_a_capital_too():
+    assert result("Harbourly raised $3 Million", "Harbourly raised $3 Billion.") == "OTHER NUMBER"
+    assert result("Harbourly raised $3 million", "Harbourly raised $3 Million.") == "THERE"
+    assert result("Harbourly raised 12 lakh rupees", "Harbourly raised 12 crore rupees.") == "OTHER NUMBER"
+    assert result("Harbourly raised 12 lakh rupees", "Harbourly raised 12,00,000 rupees.") == "THERE"
+
+
+def test_a_number_in_words_it_cannot_read_is_said_never_read_in_part():
+    for c, p in (("twenty-five", "thirty-five"), ("two hundred", "two thousand"), ("one-hundred", "one-thousand"), ("ninety", "thirty"), ("two dozen", "two"),
+                 ("three hundred eighty", "three hundred ninety"), ("two and a half", "two"), ("3 lakh crore", "3 lakh"), ("3 mıllıon", "3")):
+        got, _, why = ps.judge(f"Harbourly keeps {c} bookings", f"Harbourly keeps {p} bookings.")
+        assert got in ("LIMIT", "OTHER NUMBER") and (got != "LIMIT" or "not read" in why), (c, p, got, why)
+    assert result("Harbourly keeps twenty-five bookings", "Harbourly keeps Twenty five bookings.") == "THERE"
+    assert ps.numbers("twenty-five and two hundred") == {} and ps.numbers("one of the five") == {5.0: "five"}
+
+
+def test_cells_of_a_table_are_not_glued_into_one_number():
+    page = ps.to_text("<table><tr><th>Harbourly projects</th><td>10</td><td>100</td></tr></table>")
+    assert result("Harbourly has 100 projects", page) == "THERE", page
+
+
+def test_marks_behind_the_full_stop_belong_to_the_sentence_before():
+    listed = "\n\n## Sources\n1. https://a.example/x\n2. https://b.example/y\n"
+    want = [("Plan keeps 30 days.", ["https://a.example/x"]), ("Three keep 50 days.", ["https://b.example/y"])]
+    for body in ("Plan keeps 30 days.[1] Three keep 50 days.[2]", "Plan keeps 30 days. [1] Three keep 50 days. [2]",
+                 "Plan keeps 30 days. ([a.example](https://a.example/x)) Three keep 50 days. ([b.example](https://b.example/y))"):
+        assert ps.from_report(body + listed)[0] == want, ps.from_report(body + listed)
+    both = ["https://a.example/x", "https://b.example/y"]
+    assert ps.from_report("Plan keeps 30 days [1, 2]. Three keep 50 days [1-2]." + listed)[0] == [("Plan keeps 30 days.", both), ("Three keep 50 days.", both)]
+    assert ps.from_report("The score lies in [0, 100] days." + listed) == ([], 1)
+
+
+def test_footnotes_without_a_heading():
+    got = ps.from_report("Plan keeps 30 days.[^1] Three keep 50 days.[^2]\n\n[^1]: https://a.example/x\n[^2]: Title https://b.example/y\n")
+    assert got == ([("Plan keeps 30 days.", ["https://a.example/x"]), ("Three keep 50 days.", ["https://b.example/y"])], 0), got
+
+
+def test_an_address_with_an_accent_can_be_asked_for():
+    assert ps.sendable("https://de.wikipedia.org/wiki/Österreich?a=%20ü&b=1") == "https://de.wikipedia.org/wiki/%C3%96sterreich?a=%20%C3%BC&b=1"

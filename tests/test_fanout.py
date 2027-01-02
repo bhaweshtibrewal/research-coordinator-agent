@@ -102,3 +102,55 @@ def test_merge_builds_ledger_with_fact_checker_columns():
         assert rows[2]["claim"] == "Library B has no retry" and rows[2]["source"] == "https://docs.example/b/http"
         assert rows[3]["source"] == ""  # two sources listed, none inline: the coordinator fills it
         assert all(r["status"] == "" for r in rows) and all(r["note"] == "" for r in rows)
+
+
+def test_address_with_brackets_and_footnote_is_whole():
+    assert fanout.urls("See https://en.example.org/wiki/Tide_(sea). (https://a.example/x) [t](https://a.example/z_(y)) https://a.example/page[3]") == [
+        "https://en.example.org/wiki/Tide_(sea)", "https://a.example/x", "https://a.example/z_(y)", "https://a.example/page"]
+
+
+def test_bold_headings_are_headings():
+    r = fanout.cite_report("It is 3 m high https://a.example/x.\n\n**Sources**\n- https://a.example/x\n")
+    assert r["has_sources"] and not r["unlisted"]
+    text = "**ANSWER:**\nIt is fast.\n\n**SOURCES:**\n- https://a.example/x (docs)\n"
+    assert fanout.claims_from_answer(text) == [("It is fast.", "https://a.example/x")]
+
+
+def test_merge_keeps_a_claim_whole_with_its_link():
+    c = fanout.claims_from_answer
+    assert c("ANSWER:\n- Library B has no retry when the\n  server is down (https://b.example/x)\n") == [("Library B has no retry when the server is down", "https://b.example/x")]
+    assert c("ANSWER:\nLibrary A retries three times by\ndefault. (https://a.example/x)\nIt is free\nNo login\n") == [
+        ("Library A retries three times by default.", "https://a.example/x"), ("It is free", ""), ("No login", "")]
+    assert c("ANSWER:\nIt has no retry. (https://b.example/x) It waits. (https://b.example/y)\n") == [("It has no retry.", "https://b.example/x"), ("It waits.", "https://b.example/y")]
+    assert c("ANSWER:\nNot found.\n") == []
+
+
+def test_a_byte_order_mark_is_not_a_question():
+    with tempfile.TemporaryDirectory() as tmp:
+        q = pathlib.Path(tmp) / "q.txt"
+        q.write_text("﻿# questions\nWhich formats does it read?\n", encoding="utf-8")
+        assert "1 brief(s)" in run(["briefs", str(q), "--out", tmp + "/b"])[1]
+
+
+def test_live_check_survives_a_broken_server_and_an_accent():
+    import http.client
+    asked, real = [], fanout.urllib.request.urlopen
+
+    def broken(req, timeout):
+        asked.append(req.full_url)
+        raise http.client.BadStatusLine("?")
+    fanout.urllib.request.urlopen = broken
+    try:
+        assert fanout.status("https://de.example.org/Österreich", 1) == "error: BadStatusLine"
+    finally:
+        fanout.urllib.request.urlopen = real
+    assert asked == ["https://de.example.org/%C3%96sterreich"]
+
+
+def test_many_links_stuck_together_do_not_hang_the_merge():
+    import subprocess
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import fanout; "
+            "fanout.claims_from_answer('ANSWER: It is so.' + '(https:a)' * 400 + 'x')")
+    subprocess.run([sys.executable, "-c", code, str(pathlib.Path(fanout.__file__).parent)], check=True, timeout=10)
+    got = fanout.claims_from_answer("ANSWER: Port 80 is used. ([docs](https://a.example/x_(y)))(https://b.example/z) It is open.")
+    assert [s for _, s in got] == ["https://a.example/x_(y)", ""] and got[1][0] == "It is open.", got
