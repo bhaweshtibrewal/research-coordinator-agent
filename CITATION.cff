@@ -2,28 +2,23 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
 type: software
 title: "Research Coordinator Agent"
-abstract: "Research Coordinator Agent: an open-source AI crew member for Claude Code and any agent that reads AGENTS.md. Job title: Research Coordinator. It splits a research question into narrow reader briefs run in parallel, caps each answer, checks every cited link and merges only verified findings. Apache-2.0."
+abstract: "Research Coordinator Agent: an open-source AI crew member for any AI assistant or agent, including any that reads AGENTS.md. Job title: Research Coordinator. It splits a research question into narrow reader briefs run in parallel, caps each answer, checks every cited link and merges only verified findings. Apache-2.0."
 authors:
   - given-names: "Bhawesh"
     family-names: "Tibrewal"
 repository-code: "https://github.com/bhaweshtibrewal/research-coordinator-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.5.3"
-date-released: 2027-01-01
+version: "0.5.4"
+date-released: 2027-01-02
 keywords:
   - "Research Coordinator AI agent"
   - "parallel research agents"
   - "research fan-out"
   - "verified citations"
   - "research coordinator agent skill"
-  - "Claude Code skill"
+  - "AI agent skill"
   - "AI crew member"
   - "open-source AI agent"
-  - "AI agent skill"
   - "Agent Skills format"
-  - "Claude skill"
-  - "ChatGPT skill"
-  - "Gemini skill"
-  - "Codex skill"
   - "AGENTS.md"

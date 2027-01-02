@@ -1,5 +1,5 @@
 {
-  "description": "Research Coordinator Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It splits a research question into narrow reader briefs run in parallel, caps each answer, checks every cited link and builds a claim ledger so only verified findings are merged. Apache-2.0.",
+  "description": "Research Coordinator Agent: a free, open-source AI agent skill for any AI assistant or agent. It splits a research question into narrow reader briefs run in parallel, caps each answer, checks every cited link and builds a claim ledger so only verified findings are merged. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/research-coordinator-agent/",
   "topics": [
     "research",
@@ -9,17 +9,14 @@
     "fact-checking",
     "research-coordinator",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "agents-md",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
     "xtarvrse",
-    "open-source"
+    "open-source",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }
